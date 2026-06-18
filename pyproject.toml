@@ -1,0 +1,71 @@
+[project]
+name = "drf-url-shortener"
+version = "0.1.0"
+description = "Simple URL shortener with REST API"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "django>=5.2,<5.3",                 # https://github.com/django/django
+  "django-environ>=0.13",             # https://github.com/joke2k/django-environ
+  "psycopg-binary>=3.3.4",            # https://github.com/psycopg/psycopg/
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",                         # https://github.com/pytest-dev/pytest
+    "pytest-django",                  # https://github.com/pytest-dev/pytest-django
+    "pytest-cov",                     # https://github.com/pytest-dev/pytest-cov
+    "factory-boy",                    # https://github.com/FactoryBoy/factory_boy
+    "ruff",                           # https://github.com/astral-sh/ruff
+    "mypy",                           # https://github.com/python/mypy
+    "django-stubs",                   # https://github.com/typeddjango/django-stubs
+    "pre-commit",                     # https://github.com/pre-commit/pre-commit
+    "pip-audit",                      # https://github.com/pypa/pip-audit
+    "django-browser-reload",          # https://github.com/adamchainz/django-browser-reload
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "B", "Q"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/*.py" = ["S101"]
+"config/settings/*.py" = ["F403", "F405"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.local"
+python_files = ["tests.py", "test_*.py"]
+addopts = "-v --tb=short"
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*", "apps.*.tests.*"]
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = "fabfile"
+disallow_untyped_defs = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings.local"
+
+[tool.coverage.run]
+source = ["apps"]
+omit = ["*/migrations/*", "*/tests/*"]
